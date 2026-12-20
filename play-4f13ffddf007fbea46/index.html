@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="referrer" content="no-referrer"><meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="theme-color" content="#142c3b"><title>游戏专区</title>
+<style>
+html,body{height:100%;overflow:hidden;margin:0;background:#132b3d;color:#d3f7ed;font-family:system-ui,sans-serif}
+main{display:grid;place-content:center;height:100%;text-align:center;gap:18px;padding:0 18px}
+p{margin:0;font-size:17px}button{cursor:pointer;margin:auto;min-height:44px;background:#bcefd8;color:#153e40;border:2px solid #123645;box-shadow:inset -3px -3px #78c6b4,0 3px #091c29;font:bold 16px sans-serif;padding:8px 20px}
+iframe{border:0;position:fixed;inset:0;width:100%;height:100%;background:#132b3d}
+[hidden]{display:none!important}
+</style>
+</head><body>
+<main><p role="status">正在打开游戏专区…</p><button hidden>重新加载</button><button hidden>游戏专区</button></main>
+<script>
+'use strict';
+const {base,data}={"base":{"games.html":"a","hammer-game.html":"b","cut-workshop/index.html":"c","island.html":"a","jelly.html":"a","eighty.html":"a","styles-preview.html":"d","photo-atlas.html":"e","dressing-room.html":"d"},"data":{"a":["977eecea647740fa.bin","7ce53f506f73f3d9.bin","a8d4df2a06d89f72.bin"],"b":["c95c23e587e29643.bin","2d5665dd87630748.bin"],"c":["274ca92072743134.bin","d68c0df3cfc8639b.bin","2c79218860a8c3ed.bin","5114593d493fc051.bin","db0b8801d19c01a4.bin"],"d":["e6ec590779194dea.bin"],"e":["320fbe6b0238af47.bin","9a05a8dfb32064bc.bin","767f8dd0b061c486.bin","b97025062a258ebf.bin"]}};
+const statusText=document.querySelector('p'),[retry,home]=document.querySelectorAll('button');
+const pages={},assets={},urls=new Map(),loaded=new Map();
+let frame,activeURL,seq=0,secret;
+const firstPass=location.hash.slice(1).split('!')[0];
+retry.onclick=()=>location.reload();
+home.onclick=()=>go('games.html');
+const bytes=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')+'='),v=>v.charCodeAt(0));
+async function decode(group){
+ const chunks=await Promise.all(data[group].map(async name=>{
+  const r=await fetch('./'+name,{referrerPolicy:'no-referrer'});
+  if(!r.ok)throw Error('load');return r.arrayBuffer()
+ }));
+ const content=new Uint8Array(await new Blob(chunks).arrayBuffer());
+ const plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:content.slice(0,12)},secret,content.slice(12));
+ const archive=await new Response(new Blob([plain]).stream().pipeThrough(new DecompressionStream('gzip'))).json();
+ Object.assign(assets,archive.assets);Object.assign(pages,archive.pages);
+}
+function part(k){
+ if(!loaded.has(k))loaded.set(k,decode(k).catch(e=>{loaded.delete(k);throw e}));
+ return loaded.get(k);
+}
+function fill(text){
+ return text.replace(/@@file:([^@]+)@@/g,(_,f)=>{
+  if(!urls.has(f)){
+   const {mime,v,text}=assets[f];
+   const bin=text?fill(v):Uint8Array.from(atob(v),ch=>ch.charCodeAt(0));
+   urls.set(f,URL.createObjectURL(new Blob([bin],{type:mime})));
+  }
+  return urls.get(f);
+ });
+}
+function go(path){
+ const [name]=path.split('#');
+ if(!Object.hasOwn(base,name))return;
+ const route=location.hash.slice(1).split('!')[0]+(name==='games.html'?'':'!'+path);
+ if(location.hash==='#'+route)render();else location.hash=route;
+}
+function intercept(e){
+ const a=e.target.closest?.('a[href]'),ref=a?.getAttribute('href');
+ if(!ref||!Object.hasOwn(base,ref.split('#')[0]))return;
+ e.preventDefault();go(ref);
+}
+async function render(){
+ const ticket=++seq;
+ frame?.remove();frame=undefined;
+ if(activeURL)URL.revokeObjectURL(activeURL);
+ retry.hidden=home.hidden=true;
+ const [pass,route='games.html']=location.hash.slice(1).split('!');
+ const [name,hash]=route.split('#');
+ if(pass!==firstPass){location.reload();return}
+ if(!/^[A-Za-z0-9_-]{43}$/.test(pass)){statusText.textContent='请使用完整的分享链接打开游戏专区。';return}
+ if(!Object.hasOwn(base,name)){go('games.html');return}
+ statusText.textContent=name==='games.html'?'正在打开游戏专区…':'正在加载…';
+ try{
+  if(typeof DecompressionStream==='undefined'){statusText.textContent='请使用新版 Safari 或 Chrome 打开。';return}
+  if(!secret)secret=await crypto.subtle.importKey('raw',bytes(pass),'AES-GCM',false,['decrypt']);
+  await Promise.all([part('a'),part(base[name])]);
+  if(ticket!==seq)return;
+  const html=fill(pages[name]).replace('<head>', '<head><script>document.addEventListener("click",parent.intercept,true);<\/script>');
+  activeURL=URL.createObjectURL(new Blob([html],{type:'text/html;charset=utf-8'}));
+  let pane=document.createElement('iframe');
+  pane.title=html.match(/<title>([^<]+)/i)?.[1]||'游戏专区';
+  document.title=pane.title;
+  pane.allow='autoplay; gamepad';pane.referrerPolicy='no-referrer';
+  pane.src=activeURL+(hash?'#'+hash:'');
+  pane.onload=()=>{
+   if(ticket!==seq)return;
+   const doc=pane.contentDocument;
+   if(!doc)return;
+   doc.addEventListener('click',intercept,true);
+   pane.contentWindow.focus();
+  };
+  document.body.append(frame=pane);
+ }catch(e){
+  if(ticket!==seq)return;
+  statusText.textContent=e.name==='OperationError'?'请检查分享链接是否完整。':'没有加载成功，请检查网络后重试。';
+  retry.hidden=false;home.hidden=name==='games.html';
+ }
+}
+window.addEventListener('hashchange',render);render();
+</script>
+</body></html>
