@@ -83,7 +83,7 @@ async function render(){
   let pane=document.createElement('iframe');
   pane.title=html.match(/<title>([^<]+)/i)?.[1]||'游戏专区';
   document.title=pane.title;
-  pane.allow='autoplay; gamepad';pane.referrerPolicy='no-referrer';
+  pane.allow='autoplay; gamepad; fullscreen';pane.referrerPolicy='no-referrer';
   const init=`<script>
     document.addEventListener('click',parent.intercept,true);
     window.arcadeRoute={
@@ -96,7 +96,8 @@ async function render(){
       }
     };
   <\/script>`;
-  pane.srcdoc=html.replace('<head>',()=>'<head>'+init);
+  pane.srcdoc=html.replace('<head>',()=>'<head>'+init)
+    .replace('allow="autoplay; gamepad"', 'allow="autoplay; gamepad; fullscreen" allowfullscreen');
   pane.onload=()=>{
    if(ticket!==seq)return;
    const doc=pane.contentDocument;
