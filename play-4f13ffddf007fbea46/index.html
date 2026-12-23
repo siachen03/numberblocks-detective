@@ -14,7 +14,7 @@ iframe{border:0;position:fixed;inset:0;width:100%;height:100%;background:#132b3d
 <main><p role="status">正在打开游戏专区…</p><button hidden>重新加载</button><button hidden>游戏专区</button></main>
 <script>
 'use strict';
-const {base,data}={"base":{"games.html":"a","hammer-game.html":"b","cut-workshop/index.html":"c","island.html":"island","jelly.html":"jelly","eighty.html":"eighty","styles-preview.html":"d","photo-atlas.html":"e","dressing-room.html":"d","island-local.html":"island"},"data":{"a":["72dd82759e9080bb.bin","28d8a99bcde7667f.bin","807e85cf6cfdf094.bin"],"b":["7dae0b9eb40441d9.bin"],"c":["d27421ecc6baf426.bin","82a3764f9a4d8823.bin"],"d":["e6ec590779194dea.bin"],"e":["320fbe6b0238af47.bin","9a05a8dfb32064bc.bin","767f8dd0b061c486.bin","b97025062a258ebf.bin"],"jelly":["ee6d89fd7a1dfff0.bin","c70446dbaac9f434.bin","37287cf8be401f15.bin","9a7c79f4c5c6e1a0.bin","a022493fa8e04e65.bin","a19d04614c24bdfe.bin","1cce53f5b343b3e3.bin","d404a9530f6f90c8.bin","85d9cb10bb272260.bin","e33a96e49b278303.bin","099eb0cd6f981367.bin"],"island":["b3b67962f173f39e.bin","6c3642e762c4de93.bin","ba400917a262fae8.bin","58b79fa8ece25635.bin","6f4e9d0698ff477c.bin","9da4ad572fe2e900.bin","ed6094b393a068e5.bin","a3bd96e5169b4f92.bin","45143142fb7c2415.bin","5cdb9219e6a093ba.bin","89b8cd1bd4cf490a.bin"],"fx":["7e4132c08148a422.bin","7c7af4e5071b51f7.bin"],"music":["c1bee7e2d14f80c1.bin","42c48aee10673855.bin","e746556ba419c99f.bin","689dbb69c562fdb5.bin"],"eighty":["6bd8d4dd97413b48.bin"],"speech":["3c321c9b59ca7bac.bin"],"bg80":["e1a320c3cf03f722.bin","fa72038266af796d.bin","8bab0c9504b7ff98.bin","87d3633f61dc6996.bin"]}};
+const {base,data}={"base":{"games.html":"a","hammer-game.html":"b","cut-workshop/index.html":"c","island.html":"island","jelly.html":"jelly","eighty.html":"eighty","styles-preview.html":"d","photo-atlas.html":"e","dressing-room.html":"d","island-local.html":"island","snow.html":"snow"},"data":{"a":["79861e3015d2f0b0.bin","476434cd0622c0b7.bin","6682ca371c4dca8f.bin"],"b":["7dae0b9eb40441d9.bin"],"c":["d27421ecc6baf426.bin","82a3764f9a4d8823.bin"],"d":["e6ec590779194dea.bin"],"e":["320fbe6b0238af47.bin","9a05a8dfb32064bc.bin","767f8dd0b061c486.bin","b97025062a258ebf.bin"],"jelly":["ee6d89fd7a1dfff0.bin","c70446dbaac9f434.bin","37287cf8be401f15.bin","9a7c79f4c5c6e1a0.bin","a022493fa8e04e65.bin","a19d04614c24bdfe.bin","1cce53f5b343b3e3.bin","d404a9530f6f90c8.bin","85d9cb10bb272260.bin","e33a96e49b278303.bin","099eb0cd6f981367.bin"],"island":["b3b67962f173f39e.bin","6c3642e762c4de93.bin","ba400917a262fae8.bin","58b79fa8ece25635.bin","6f4e9d0698ff477c.bin","9da4ad572fe2e900.bin","ed6094b393a068e5.bin","a3bd96e5169b4f92.bin","45143142fb7c2415.bin","5cdb9219e6a093ba.bin","89b8cd1bd4cf490a.bin"],"fx":["7e4132c08148a422.bin","7c7af4e5071b51f7.bin"],"music":["c1bee7e2d14f80c1.bin","42c48aee10673855.bin","e746556ba419c99f.bin","689dbb69c562fdb5.bin"],"eighty":["6bd8d4dd97413b48.bin"],"speech":["3c321c9b59ca7bac.bin"],"bg80":["e1a320c3cf03f722.bin","fa72038266af796d.bin","8bab0c9504b7ff98.bin","87d3633f61dc6996.bin"],"snow":["a7c67ea9190d1b0a.bin","0a129903866e98ea.bin","aad9f26bb85112e2.bin","7809c67131d29372.bin","3a0aed45566df0ed.bin","7c29976636c7a588.bin","babbb4ffc27598de.bin"]}};
 const statusText=document.querySelector('p'),[retry,home]=document.querySelectorAll('button');
 const pages={},assets={},urls=new Map(),loaded=new Map();
 let frame,seq=0,secret,waiting;
@@ -136,7 +136,7 @@ async function render(){
    const doc=pane.contentDocument;
    if(!doc)return;
    doc.addEventListener('click',intercept,true);
-   if(['island','jelly','eighty'].includes(game)){
+   if(['island','jelly','eighty','snow'].includes(game)){
     if(started)return;
     const screen=doc.querySelector('iframe');
     if(!screen)return;
@@ -164,3 +164,4 @@ async function render(){
 window.addEventListener('hashchange',render);render();
 </script>
 </body></html>
+
